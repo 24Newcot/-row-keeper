@@ -1,1 +1,183 @@
 
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#f7f0e8">
+
+<title>Row Keeper</title>
+
+<style>
+
+body{font-family:Arial,sans-serif;background:#f3e9e1;color:#382f32;margin:0;padding:20px}
+
+main{max-width:480px;margin:auto}
+
+h1{text-align:center;color:#9b626c;font-family:Georgia;font-size:36px}
+
+.card{background:#fffaf5;border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 3px 12px #00000010}
+
+label{display:block;margin:12px 0 5px;color:#817477;font-size:13px}
+
+input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #eaded7;border-radius:10px;font-size:17px}
+
+.number{text-align:center;font-size:100px;font-family:Georgia;color:#9b626c;margin:10px}
+
+button{border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:bold;background:#ead0d0;color:#573d42;cursor:pointer}
+
+.next{width:100%;background:#b97880;color:white;font-size:18px;padding:20px}
+
+.controls{display:flex;gap:10px;margin-top:12px}
+
+.controls button{flex:1}
+
+.progress{height:10px;background:#eaded7;border-radius:20px;overflow:hidden;margin:15px 0}
+
+.bar{height:100%;background:#b97880;width:0}
+
+.small{text-align:center;color:#817477}
+
+.project{padding:12px;border:1px solid #eaded7;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+
+.project button{padding:8px;font-size:12px}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>🧶 Row Keeper</h1>
+
+<p class="small">Your personal crochet companion</p>
+
+<div class="card">
+
+<label>Project name</label>
+
+<input id="name" placeholder="My cozy blanket">
+
+<label>Total rows</label>
+
+<input id="total" type="number" min="1" value="100">
+
+</div>
+
+<div class="card">
+
+<p class="small">YOU'RE ON ROW</p>
+
+<div class="number" id="row">0</div>
+
+<p class="small" id="count">of 100 rows</p>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<p class="small" id="percent">0% complete</p>
+
+<button class="next" id="next">Finished this row · Next row →</button>
+
+<div class="controls">
+
+<button id="undo">← Undo</button>
+
+<button id="reset">Start over</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>My projects</h3>
+
+<div id="projects"></div>
+
+<button id="add">＋ Add project</button>
+
+</div>
+
+</main>
+
+<script>
+
+let projects=JSON.parse(localStorage.getItem("rowkeeper")||"null")||[{name:"My first project",total:100,row:0}];
+
+let active=0;
+
+function save(){localStorage.setItem("rowkeeper",JSON.stringify(projects));render()}
+
+function render(){
+
+let p=projects[active];
+
+document.getElementById("name").value=p.name;
+
+document.getElementById("total").value=p.total;
+
+document.getElementById("row").textContent=p.row;
+
+document.getElementById("count").textContent="of "+p.total+" rows";
+
+let pct=Math.min(100,Math.round(p.row/p.total*100));
+
+document.getElementById("bar").style.width=pct+"%";
+
+document.getElementById("percent").textContent=pct+"% complete · "+(p.total-p.row)+" left";
+
+document.getElementById("next").disabled=p.row>=p.total;
+
+document.getElementById("projects").innerHTML="";
+
+projects.forEach((x,i)=>{
+
+let d=document.createElement("div");d.className="project";
+
+let s=document.createElement("span");s.textContent=x.name+" (Row "+x.row+"/"+x.total+")";
+
+let b=document.createElement("button");b.textContent="Open";
+
+b.onclick=()=>{active=i;render()};
+
+d.append(s,b);document.getElementById("projects").append(d);
+
+});
+
+}
+
+document.getElementById("name").onchange=e=>{projects[active].name=e.target.value;save()};
+
+document.getElementById("total").onchange=e=>{projects[active].total=Math.max(1,+e.target.value||1);projects[active].row=Math.min(projects[active].row,projects[active].total);save()};
+
+document.getElementById("next").onclick=()=>{if(projects[active].row<projects[active].total)projects[active].row++;save()};
+
+document.getElementById("undo").onclick=()=>{projects[active].row=Math.max(0,projects[active].row-1);save()};
+
+document.getElementById("reset").onclick=()=>{if(confirm("Start this project over?")){projects[active].row=0;save()}};
+
+document.getElementById("add").onclick=()=>{
+
+let n=prompt("Project name?");if(!n)return;
+
+let t=+prompt("How many rows?",100);if(!t||t<1)return;
+
+projects.push({name:n,total:Math.floor(t),row:0});active=projects.length-1;save();
+
+};
+
+render();
+
+</script>
+
+</body>
+
+</html>
